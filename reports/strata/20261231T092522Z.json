@@ -1,0 +1,89 @@
+{
+  "run": "20261231T092522Z",
+  "suite": "small-tasks-v1",
+  "development_seed": 21739,
+  "check_seed": 546256032,
+  "check_order": [
+    "current",
+    "candidate"
+  ],
+  "max_tokens": 256,
+  "temperature": 0,
+  "current_id": "0ba28221ae39",
+  "candidate_id": "95f8615124b4",
+  "decision": "Keep current",
+  "reason": "Fewer than two extra check passes",
+  "dev_pair": {
+    "wins": 2,
+    "losses": 0,
+    "ties": 18
+  },
+  "check_pair": {
+    "wins": 2,
+    "losses": 1,
+    "ties": 17
+  },
+  "dev_current": {
+    "correct": 1,
+    "total": 20,
+    "last_line": 4,
+    "cutoff": 5,
+    "median": 5.67,
+    "seconds": 100.557,
+    "tokens": 2886,
+    "groups": {
+      "Math": 0,
+      "Python": 0,
+      "Rules": 0,
+      "Strings": 1
+    }
+  },
+  "dev_candidate": {
+    "correct": 3,
+    "total": 20,
+    "last_line": 6,
+    "cutoff": 0,
+    "median": 0.942,
+    "seconds": 27.516,
+    "tokens": 371,
+    "groups": {
+      "Math": 0,
+      "Python": 1,
+      "Rules": 0,
+      "Strings": 2
+    }
+  },
+  "check_current": {
+    "correct": 1,
+    "total": 20,
+    "last_line": 6,
+    "cutoff": 4,
+    "median": 3.649,
+    "seconds": 84.543,
+    "tokens": 2379,
+    "groups": {
+      "Math": 0,
+      "Python": 0,
+      "Rules": 0,
+      "Strings": 1
+    }
+  },
+  "check_candidate": {
+    "correct": 2,
+    "total": 20,
+    "last_line": 3,
+    "cutoff": 0,
+    "median": 0.936,
+    "seconds": 28.978,
+    "tokens": 453,
+    "groups": {
+      "Math": 1,
+      "Python": 0,
+      "Rules": 0,
+      "Strings": 1
+    }
+  },
+  "profile": "strata",
+  "model": "qwen4-35b-a3b-balanced",
+  "mode": "system-prompt"
+}
