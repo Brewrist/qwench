@@ -8,6 +8,14 @@ The weights stay fixed. This experiment measures how much a model can change its
 
 [Experiment reports](reports/) · [Question generator](tasks.py) · [Scoring and selection](experiment.py) · [Policy interpreter](policy.py)
 
+**Using VS Code?** [Run an experiment through Cline](CLINE.md). Cline writes the Python function in the workspace, and Qwench scores it before publishing any results.
+
+## First finding
+
+In the [Strata pilot](reports/strata/20261231T092522Z.md), the revised prompt made answers shorter. On the fresh questions the median fell from 3.65 to 0.94 seconds and cutoffs fell from four to zero. Exact passes went from one to two out of 20. The rewrite fixed two cases and lost one. **The original stayed active.**
+
+After the run, I checked what happened when I allowed explanations and scored just the last line, ignoring bold markers. The original had six matching final lines and the rewrite had three. That reversal is why the GGUF track now checks both formats. The extra measure was added after the pilot and had no role in its decision.
+
 ## What Qwen can change
 
 Here is an example of the entire editable surface in the GGUF track.
@@ -61,7 +69,7 @@ Press Ctrl+C to interrupt. Unfinished batches retain their local logs and cannot
 
 1. **Measure the current version.** Ask 20 short-answer questions using development seed 21739. Python computes the keys. The questions cover arithmetic, string manipulation, Python tracing and rule following, five per category.
 2. **Propose one change.** Qwen sees up to ten development misses with expected answers, short excerpts of its own responses, and the last two attempts with development scores. It has no access to the fresh check answers while proposing. Invalid code gets up to two retries.
-3. **Test both versions.** Run the candidate on development, then both versions on 20 more questions from a new seed. Check order varies by seed. Each request starts with a system message and one question. A completed round costs 80 scored requests plus the proposal.
+3. **Test both versions.** Run the candidate on development, then both versions on 20 more questions from a new seed. Check order varies by seed. Each request starts with a system message and one question. A completed round costs 80 scored requests plus any proposal requests. With `--candidate`, the local file supplied by the user or Cline replaces the proposal step.
 4. **Make the decision.** The candidate must gain at least one development pass and two net fresh passes, with no drop in any fresh category. GGUF also requires at least as many correct final lines on fresh inputs. These are practical thresholds for a small trial. They do not establish statistical significance.
 
 **Exact** requires a normal stop and an exact match after trimming outer whitespace. A correct result wrapped in bold fails. **Last line** checks only the final line, allowing one surrounding pair of Markdown bold markers. It misses answers written as sentences. **Cutoffs** count responses stopped by the output limit. Latency measures client wall time, including prompt handling and generation.
@@ -78,7 +86,7 @@ Scoring requests use temperature 0 and a 256-token cap. The client asks the serv
 | `private/<track>/state.json` | Current version and history used by the next round | Local |
 | `private/gguf/active.py` or `private/strata/active.txt` | Readable copy of the selected version | Local |
 
-A run ID is a UTC timestamp. A fingerprint is the first 12 hexadecimal characters of the SHA-256 digest of the version text. The public data lets readers regenerate the tasks and inspect the comparisons. Exact replay of a generated policy requires the corresponding private files. The experiment only applies changes inside Qwench.
+A run ID is a UTC timestamp. A fingerprint is the first 12 hexadecimal characters of the SHA-256 digest of the version text. The public data lets readers regenerate the tasks and inspect the comparisons. Exact replay of a generated policy requires the corresponding private files. The experiment only applies changes inside Qwench. An accepted function affects later Qwench trials. The global server configuration stays unchanged.
 
 ## What would count as stronger evidence?
 

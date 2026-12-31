@@ -129,7 +129,7 @@ def prompt_id(text):
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 
 
-def trial(folder, state):
+def trial(folder, state, supplied=None):
     current = state["current"]
     seed = secrets.randbelow(2**31)
     while seed == DEV or seed in state["seeds"]:
@@ -139,7 +139,7 @@ def trial(folder, state):
         {"current": current, "dev": DEV, "check": seed, "model": MODEL, "version": VERSION},
     )
     baseline = measure(folder / "dev-current.jsonl", current, DEV)
-    candidate = propose(current, baseline, state["history"])
+    candidate = supplied if supplied is not None else propose(current, baseline, state["history"])
     save(folder / "proposal.json", {"prompt": candidate})
     alt = measure(folder / "dev-candidate.jsonl", candidate, DEV)
     order = ["current", "candidate"]
@@ -155,6 +155,7 @@ def trial(folder, state):
     decision, reason = decide(*metrics)
     result = dict(
         run=folder.name,
+        source="workspace" if supplied is not None else "local-model",
         profile=PROFILE,
         mode="python-policy" if PROFILE == "gguf" else "system-prompt",
         model=MODEL,

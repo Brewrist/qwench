@@ -6,6 +6,7 @@ import subprocess
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
+import policy
 from engine import MODEL, PRIVATE, PROFILE, ROOT, ask, check_server
 from experiment import initial, load, prompt_id, save, trial
 from tasks import VERSION
@@ -50,6 +51,7 @@ def render(r):
         "",
         f"Mode `{r['mode']}` · model `{r['model']}` · temperature {r['temperature']} · limit {r['max_tokens']} output tokens",
         "",
+        *([f"Proposal source · {r['source']}", ""] if "source" in r else []),
         f"**{r['decision']}** — {r['reason']}.",
         "",
         "| Inputs | Prompt | Exact | Last line | Cutoffs | Median seconds | Output tokens |",
@@ -87,8 +89,6 @@ def finish(folder, state, commit, push):
     result = load(folder / "result.json")
     candidate = load(folder / "proposal.json")["prompt"]
     if PROFILE == "gguf":
-        import policy
-
         policy.parse(candidate)
         (folder / "candidate.py").write_text(candidate + "\n", encoding="utf8")
     if result["current_id"] != prompt_id(state["current"]) or result["candidate_id"] != prompt_id(
@@ -154,6 +154,14 @@ def main():
         description="Let a local model propose and test its own system prompt."
     )
     parser.add_argument("--rounds", type=int, default=1, choices=range(1, 101), metavar="1..100")
+    parser.add_argument(
+        "--candidate",
+        action="store_true",
+        help="Read the proposed function from proposal.py in this checkout",
+    )
+    parser.add_argument(
+        "--validate", action="store_true", help="Validate proposal.py without a model call"
+    )
     parser.add_argument("--probe", action="store_true", help="Send a small request and exit")
     opts = parser.add_mutually_exclusive_group()
     opts.add_argument(
@@ -163,6 +171,18 @@ def main():
         "--push", action="store_true", help="Commit and push each trial to origin/main"
     )
     args = parser.parse_args()
+    supplied = None
+    if args.candidate or args.validate:
+        if PROFILE != "gguf" or args.rounds != 1:
+            parser.error("Workspace proposals need one GGUF round")
+        supplied = policy.clean((ROOT / "proposal.py").read_text(encoding="utf-8-sig"))
+        policy.parse(supplied)
+        previous = load(STATE) if STATE.exists() else initial()
+        if supplied == previous["current"]:
+            raise ValueError("Identical to active policy.")
+        if args.validate:
+            print("Valid workspace proposal", prompt_id(supplied))
+            return
     check_server()
     if args.probe:
         reply = ask("Answer with a single integer.", "What is 9+6? Return only the integer.")
@@ -186,7 +206,7 @@ def main():
             folder = PRIVATE / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
             folder.mkdir()
             print(f"Round {i + 1}/{args.rounds} | {folder.name} | {MODEL}", flush=True)
-            trial(folder, state)
+            trial(folder, state, supplied)
             finish(folder, state, commit, args.push)
 
 
