@@ -1,6 +1,7 @@
 """Recreate a missing working model folder from an independent original. Never overwrite files."""
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -28,6 +29,40 @@ def check(manifest):
     if not files or len({f.name.lower() for f in files}) != len(files):
         raise ValueError("Missing or duplicate shard names.")
     return files
+
+
+def restore_linked(files, manifest, active):
+    # Only restore missing files to an existing, explicitly configured directory.
+    folder = TARGET.resolve(strict=True)
+    if folder != Path(active["folder"]).resolve(strict=True) or folder.is_relative_to(ROOT):
+        raise ValueError("Unexpected linked model folder.")
+    if any(folder.iterdir()):
+        raise SystemExit(
+            "Stop the server and move the old shards out of the linked folder first. Keep the link and the empty folder."
+        )
+    if (ROOT / "private" / "running.lock").exists():
+        raise SystemExit("An experiment is active.")
+    if shutil.disk_usage(folder).free < sum(f.stat().st_size for f in files) + 2**30:
+        raise SystemExit("Insufficient space to restore.")
+    stage = Path(tempfile.mkdtemp(prefix="recovery-", dir=folder.parent))
+    for source, entry in zip(files, manifest, strict=True):
+        if source.parent == folder:
+            raise ValueError("No independent backup.")
+        print("Restoring", source.name, flush=True)
+        dest = stage / source.name
+        shutil.copyfile(source, dest)
+        digest = hashlib.sha256()
+        with dest.open("rb") as fh:
+            while data := fh.read(8 * 1024 * 1024):
+                digest.update(data)
+        if digest.hexdigest() != entry["sha256"]:
+            raise ValueError("Recovery checksum mismatch.")
+    if any(folder.iterdir()):
+        raise SystemExit("Working folder changed. Files left in " + str(stage))
+    for source in files:
+        (stage / source.name).rename(folder / source.name)
+    stage.rmdir()
+    print("Working files restored and verified. The backup was not changed.")
 
 
 def restore(files):
@@ -66,5 +101,13 @@ if __name__ == "__main__":
         sum(f.stat().st_size for f in originals),
         "bytes",
     )
+    config = ROOT / "private" / "linked-model.json"
     if args.restore:
-        restore(originals)
+        if config.exists():
+            restore_linked(
+                originals,
+                json.loads(MANIFEST.read_text(encoding="utf-8-sig")),
+                json.loads(config.read_text(encoding="utf-8-sig")),
+            )
+        else:
+            restore(originals)

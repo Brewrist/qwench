@@ -2,7 +2,7 @@
 
 **What happens when a local Qwen model can inspect and edit a working copy of its own runtime and weights?**
 
-The main experiment uses VS Code and Cline with an independent two-shard GGUF copy and the matching llama.cpp source. The original installation stays available for rollback. A fixed Python grader compares the two running versions and can publish one report per measurement.
+The main experiment uses VS Code and Cline with a two-shard GGUF model and matching llama.cpp source. In linked mode, Qwench edits the original files and an independent backup provides rollback. A fixed Python grader compares the two running versions and can publish one report per measurement.
 
 **[Start the model and runtime experiment](RESEARCH.md)** · [Cline workflow](.clinerules/workflows/runtime.md) · [Benchmark code](runtime.py)
 

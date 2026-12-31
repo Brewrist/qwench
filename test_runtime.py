@@ -33,9 +33,50 @@ class Tests(unittest.TestCase):
 
     def test_source_guard(self):
         for kind, workspace in [("candidate", False), ("baseline", True)]:
-            with patch("runtime.identity", return_value=dict(workspace=workspace)):
+            with (
+                patch("runtime.shared_model", return_value=False),
+                patch("runtime.identity", return_value=dict(workspace=workspace)),
+            ):
                 with self.assertRaises(ValueError):
                     runtime.measure(kind, False, False)
+
+    def test_linked_model(self):
+        with (
+            patch("runtime.shared_model", return_value=True),
+            patch("runtime.identity", return_value={"workspace": False}),
+        ):
+            for role in ("candidate", "baseline"):
+                with self.assertRaises(ValueError):
+                    runtime.measure(role, False, False)
+
+    def test_linked_restore(self):
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as name:
+            base = Path(name)
+            checkout = base / "project"
+            target = base / "active"
+            target.mkdir()
+            files = [base / "first.gguf", base / "second.gguf"]
+            for i, file in enumerate(files):
+                file.write_bytes(b"GGUF" + bytes([i]))
+            manifest = [
+                dict(sha256=hashlib.sha256(file.read_bytes()).hexdigest()) for file in files
+            ]
+            config = {"folder": str(target)}
+            with (
+                patch.object(restore, "TARGET", target),
+                patch.object(restore, "ROOT", checkout),
+                patch("builtins.print"),
+            ):
+                with self.assertRaises(ValueError):
+                    restore.restore_linked(files, [manifest[0], dict(sha256="invalid")], config)
+                self.assertFalse(list(target.iterdir()))
+                restore.restore_linked(files, manifest, config)
+                for source in files:
+                    self.assertEqual(source.read_bytes(), (target / source.name).read_bytes())
+                with self.assertRaises(SystemExit):
+                    restore.restore_linked(files, manifest, config)
 
     def test_restore(self):
         with tempfile.TemporaryDirectory() as tmp:

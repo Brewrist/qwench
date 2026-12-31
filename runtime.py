@@ -20,6 +20,11 @@ SEED = 6024835
 BASELINE = DATA / "baseline.json"
 
 
+def shared_model():
+    folder = LOCAL / "model"
+    return folder.exists() and folder.resolve() != folder.absolute()
+
+
 def identity():
     if PROFILE != "gguf":
         raise ValueError("Select the gguf profile.")
@@ -154,11 +159,13 @@ def measure(kind, push, commit):
     info = identity()
     old = None
     if kind == "baseline":
-        if info["workspace"]:
+        if info["workspace"] and not shared_model():
             raise ValueError("Baseline must use the original model outside local/model.")
+        if shared_model() and not info["workspace"]:
+            raise ValueError("Record the baseline on the linked working model, not the backup.")
     else:
         if not info["workspace"]:
-            raise ValueError("Candidate must load the workspace copy from local/model.")
+            raise ValueError("Candidate must load the working model from local/model.")
         if not BASELINE.exists():
             raise ValueError("Record a baseline first.")
         old = DATA / load(BASELINE)["run"]
@@ -224,7 +231,9 @@ if __name__ == "__main__":
         print(
             info["model"],
             info["build"],
-            "workspace copy" if info["workspace"] else "external model",
+            ("linked working model" if shared_model() else "workspace copy")
+            if info["workspace"]
+            else "external model",
         )
         print("Baseline", load(BASELINE)["run"] if BASELINE.exists() else "not recorded")
     else:
