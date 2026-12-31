@@ -1,0 +1,11 @@
+# Experiment inputs, raw answers, proposed instructions and local state
+private/
+*.gguf
+*.safetensors
+*.sqlite*
+*.db
+.env*
+*.log
+__pycache__/
+.venv/
+.ruff_cache/
