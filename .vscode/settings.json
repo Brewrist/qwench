@@ -1,0 +1,5 @@
+{
+  "explorer.excludeGitIgnore": false,
+  "search.exclude": {"local/model/**":true,"local/runtime/**":true,"private/**":true},
+  "files.watcherExclude": {"**/local/model/**":true,"**/local/runtime/**":true}
+}

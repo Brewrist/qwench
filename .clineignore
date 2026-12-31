@@ -1,6 +1,7 @@
 private/
 .env*
-*.gguf
 *.safetensors
 .git/
 __pycache__/
+local/runtime/
+local/original-launcher.txt

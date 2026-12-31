@@ -1,5 +1,15 @@
 # Qwench
 
+**What happens when a local Qwen model can inspect and edit a working copy of its own runtime and weights?**
+
+The main experiment uses VS Code and Cline with an independent two-shard GGUF copy and the matching llama.cpp source. The original installation stays available for rollback. A fixed Python grader compares the two running versions and can publish one report per measurement.
+
+**[Start the model and runtime experiment](RESEARCH.md)** · [Cline workflow](.clinerules/workflows/runtime.md) · [Benchmark code](runtime.py)
+
+The public repository contains the harness and aggregate evidence. Weights, local code copies, machine paths and raw answers stay local. The first completed pilot below tested prompt changes on Strata. It provides no evidence of weight or engine improvements.
+
+## Earlier prompt experiment
+
 **Can a local language model write better instructions for itself?**
 
 I gave Qwen a small piece of Python to rewrite. The function sees a question and chooses the instructions Qwen will receive when it answers. A separate program tests each rewrite against the previous version, keeps the winner, and records the failures as well as the wins.
@@ -8,7 +18,7 @@ The weights stay fixed. This experiment measures how much a model can change its
 
 [Experiment reports](reports/) · [Question generator](tasks.py) · [Scoring and selection](experiment.py) · [Policy interpreter](policy.py)
 
-**Using VS Code?** [Run an experiment through Cline](CLINE.md). Cline writes the Python function in the workspace, and Qwench scores it before publishing any results.
+**For the prompt-only track** [use these Cline steps](CLINE.md). Cline writes the Python function in the workspace, and Qwench scores it before publishing any results.
 
 ## First finding
 
@@ -16,7 +26,7 @@ In the [Strata pilot](reports/strata/20261231T092522Z.md), the revised prompt ma
 
 After the run, I checked what happened when I allowed explanations and scored just the last line, ignoring bold markers. The original had six matching final lines and the rewrite had three. That reversal is why the GGUF track now checks both formats. The extra measure was added after the pilot and had no role in its decision.
 
-## What Qwen can change
+## What Qwen can change in the prompt-only track
 
 Here is an example of the entire editable surface in the GGUF track.
 

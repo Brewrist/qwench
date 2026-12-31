@@ -1,9 +1,64 @@
 {
   "version": "2.0.0",
   "tasks": [
-    {"label":"Qwench - Show progress","type":"process","command":"python","args":["status.py"],"problemMatcher":[]},
-    {"label":"Qwench - Test offline","type":"process","command":"python","args":["-m","unittest","-v"],"problemMatcher":[]},
-    {"label":"Qwench - Validate proposal","type":"process","command":"python","args":["lab.py","--validate"],"problemMatcher":[]},
-    {"label":"Qwench - Audit last run","type":"process","command":"python","args":["audit.py"],"problemMatcher":[]}
+    {
+      "label": "Qwench - Check active runtime",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "runtime.py",
+        "status"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Qwench - Inspect GGUF shards",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "runtime.py",
+        "inspect"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Qwench - Show progress",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "status.py"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Qwench - Test offline",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "-m",
+        "unittest",
+        "-v"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Qwench - Validate proposal",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "lab.py",
+        "--validate"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Qwench - Audit last run",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "audit.py"
+      ],
+      "problemMatcher": []
+    }
   ]
 }

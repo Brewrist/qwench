@@ -1,0 +1,8 @@
+# One runtime experiment
+
+1. Run `python runtime.py status`. Stop if busy. Identify whether the external original or workspace copy is running. Never kill the backend serving this chat.
+2. Run `python runtime.py inspect`. Review the matching implementation in `local/llama.cpp/src/models/qwen4exp.cpp`, the relevant loader code, or the local launcher. For binary inspection use the checked-out gguf-py reader. Keep outputs small. No need to paste a model file into chat.
+3. If no baseline exists, measure the original with `python runtime.py baseline --push` when the user has requested publishing. Omit --push for a local-only trial. Let it finish. The benchmark makes 20 requests.
+4. Pick one measurable hypothesis. Work on the local copy of the relevant code, runtime configuration or GGUF. Explain the intended effect and how to undo it. Never change the original cache. Before an in-place change, confirm the target is the independent working copy and is not currently loaded. Document the diff in local/notes.md. Do not modify the scoring suite during comparison.
+5. Test the change offline first. Rebuild if C++ changed. Verify which executable and model the candidate launcher will load. If this chat is running on the baseline server, hand off the switch to the user in VS Code. Do not disconnect yourself. Resume once the candidate server is running.
+6. Run `python runtime.py status`. Confirm workspace copy. Use `python runtime.py candidate --push` for published results, omitting --push for a local-only trial. Check the new report in reports/runtime. Summarize fixed and lost cases, last-line accuracy and latency, and report uncertainties. No automatic deployment.

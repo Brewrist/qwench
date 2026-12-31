@@ -1,3 +1,7 @@
+# Optional prompt-only workflow
+
+For model files and inference source, use [the main workspace guide](RESEARCH.md).
+
 # Run Qwench from Cline
 
 Open the **Qwench folder** in VS Code so Cline sees the project rules. The Cline extension runs the conversation. Your local model writes a candidate function. The Python program measures that exact file against the active version.
