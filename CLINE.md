@@ -8,7 +8,7 @@ Start a fresh Cline task in Act mode so it picks up the current workspace rules.
 
 The task continues while Cline is running and its tools are available. Workspace instructions do not start a background service. Browser access and command approvals follow [Cline's settings](https://docs.cline.bot/features/auto-approve). The model may be busy during an evaluation. You can always check progress in another terminal with `python frontier.py status`.
 
-Unloading the model that powers Cline interrupts generation until a server is available again. An independent serving copy can keep the conversation running during changes. [Research commands and recovery](RESEARCH.md).
+For an existing task, call `leaderboard` or run `python feedback.py` and read `local/feedback.md`. Use the AIME 2024 practice commands in [the feedback guide](RESEARCH.md#feedback-with-one-model) to test reasoning budgets with one server. The CPU checks answers. No model restart is needed for per-request settings. Loading different weights or a rebuilt engine interrupts the chat until the server is available again.
 
 ## Qwench MCP server
 
@@ -24,7 +24,7 @@ Look for **qwench** in Cline's MCP server list. The server uses the [Python MCP 
 | `read_arxiv` | Read sections of a public arXiv HTML paper by ID |
 | `google_search` | Get a search URL for Cline's browser to open |
 | `evaluate_version` | Launch or resume an Inspect AI job and optionally publish its aggregate report |
-| `leaderboard` | See results and resumable runs while the server works |
+| `leaderboard` | Read progress, accuracy, cutoffs, token costs and comparisons without using the model |
 
 For a new installation, use the absolute path to the project environment's Python executable as the command. Supply `-I`, the absolute path to `qwench_mcp.py`, and the absolute path to the project root as three arguments. Use a 120-second timeout. The project path and registration stay local.
 

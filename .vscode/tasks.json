@@ -2,6 +2,13 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Qwench - Read feedback without answers",
+      "type": "process",
+      "command": "python",
+      "args": ["feedback.py"],
+      "problemMatcher": []
+    },
+    {
       "label": "Qwench - Check active runtime",
       "type": "process",
       "command": "python",

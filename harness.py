@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from engine import BASE, MODEL, ROOT
 from lab import exclusive
 from runtime import identity
+from storage import WORKSPACE
 
 
 def main():
@@ -18,7 +19,7 @@ def main():
     parser.add_argument("--tokens", type=int, default=8192)
     args = parser.parse_args()
     cli = ROOT / ".venv" / ("Scripts/lm-eval.exe" if os.name == "nt" else "bin/lm-eval")
-    output = ROOT / "private" / "eleuther" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    output = WORKSPACE / "eleuther" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     with exclusive():
         identity()
         output.mkdir(parents=True)

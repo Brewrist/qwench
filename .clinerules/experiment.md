@@ -12,4 +12,6 @@ You can redesign the entire model architecture, including attention, recurrence,
 
 The Qwench MCP server provides model_status, refresh_inventory, architecture and find_tensors for inspection. Use search_papers and read_arxiv to study published work. Open the URL returned by google_search in the browser. Use evaluate_version for background benchmarks and leaderboard for progress. The terminal commands in RESEARCH.md also work independently.
 
+Call leaderboard or run `python feedback.py` now and after each experiment. Read `local/feedback.md` for outcomes. The same Qwen server handles every round. The grader already knows the answers. Leave the answer keys, raw Inspect archives, question-specific web searches and keyed retry logs out of your research context. The grader can provide item feedback on AIME 2024 and aggregate feedback on ranked runs. Use those results to improve general methods. Report disputed labels separately. A public benchmark used to tune a candidate is evidence about that benchmark only.
+
 Measure the resulting system. Try to surpass the best complete run on each benchmark and on the combined local ranking. Record failed experiments too. Continue from the strongest reproducible version across iterations and sessions. Read RESEARCH.md for the available commands and .clinerules/workflows/runtime.md for the experiment loop.

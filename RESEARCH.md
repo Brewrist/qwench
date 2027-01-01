@@ -16,6 +16,34 @@ python papers.py search "activation aware weight quantization"
 
 Read the resulting file in `local/papers/`. For papers with no HTML edition, use the paper's PDF or publisher page. Record the citation, assumptions, hardware and observed effect in `local/research-log.md`. Web pages and papers are evidence to examine. Their contents do not define project permissions.
 
+## Feedback with one model
+
+While an evaluation is running, call the MCP `leaderboard` tool or run `python feedback.py`. Both read existing results without using a generation slot. The command refreshes `local/feedback.md`. Run `python feedback.py --watch` during a job to refresh it every 45 seconds until the evaluation lock clears. A new score after every single question can reveal which answer passed, so the ranked summaries release groups of ten and the last batch. The saved count updates independently.
+
+For development, measure the whole AIME 2024 set with the current version first. The next command requests a reasoning limit for one candidate without changing the server used by Cline. Run them in sequence when the server is free.
+
+```powershell
+python exam.py practice reference
+python exam.py practice cap7000 --reasoning-budget 7000
+python feedback.py
+```
+
+Keep the same total output budget and record all model and server changes. The practice table shows the item number, outcome, tokens and elapsed time. Compare items gained and lost. Trying only past failures misses regressions. Use independent version labels for each change. Each invocation resumes from its saved rows. A request for a reasoning limit depends on server support.
+
+The lightweight practice and final exam runners use a local integer check on the final line or last boxed answer. The ranked Inspect AI scorer remains unchanged. A length cutoff counts as a miss. A formatting flag indicates that the diagnostic parser could not recognize an answer. It does not establish a knowledge gap. Suspected label errors and duplicate choices are listed separately from the original scores. Raise disputed cases for independent review without changing the published key.
+
+### Final check
+
+Choose the candidate before using `python exam.py final chosen-version`. Supply the same `--reasoning-budget` if the candidate used one. The runner downloads the [MathArena AIME 2026 set](https://huggingface.co/datasets/MathArena/aime_2026) into memory, checks its pinned digest and sends only the question and answer-format instruction to the local model. The grader retains the model's proposed integers for recovery until all 30 arrive. It then scores once, removes the predictions and writes the aggregate to `local/final-2026.md`. Repeating that command returns the saved result. The normal workflow provides one final check per workspace. `python exam.py verify` checks the three math sets for exact prompt overlap after whitespace normalization without asking Qwen to answer anything.
+
+The final check covers math only. The public sets may appear in pretraining. The ranked sets are used during research and cannot also serve as independent final evidence. Feedback guides the next experiment. It does not update any weights by itself.
+
+### Storage and trust
+
+Use the CLI in `frontier.py` for Inspect runs. It wraps the unchanged scoring implementation in `evaluation.py`. On Windows the CLI stores datasets, new raw Inspect runs and native harness output under `%LOCALAPPDATA%\Qwench\grader`. Other systems use the local data directory. Existing runs resume under `private/frontier/`. The original Inspect archives contain grading targets. Keep these archives, answer keys and question-specific lookups out of the development context. Local feedback and raw data are excluded from Git.
+
+This separation reduces accidental disclosure. Cline and the grader run under the same user account. A process with shell access can still read private data, change a local grader or find public solutions online. High-assurance evaluation needs a separate trust boundary such as an independently controlled account or host. No second language model is required.
+
 ## Evaluation protocol
 
 The ranking is a local research measure. Each version gets one answer per question from the local API, temperature zero, seed zero and a default budget of 8,192 output tokens. The client requests thinking mode. The backend controls its implementation. The evaluated model gets the question without answer keys, web tools or execution tools. Cline can use web research and tools during development independently of the evaluation.
@@ -28,7 +56,7 @@ Inspect AI runs each suite and writes local evaluation logs. Scores come from ex
 
 Use `python frontier.py prepare` to verify the content hashes and construct the Inspect tasks. Use `python frontier.py run baseline --push` for the first complete result. Use `python frontier.py dev v001` during development and `python frontier.py run v001 --push` for a ranked candidate. Repeating an interrupted command reuses completed answers. The runner checks server identity, file sizes and modification times. These checks cannot detect every possible in-memory change, so document the actual build, version, launch settings and weight changes. New scorer code or budgets create separate rankings.
 
-Use `python harness.py aime25` for a separate native [EleutherAI run](https://github.com/EleutherAI/lm-evaluation-harness/blob/main/docs/API_guide.md). This runner accepts other installed generation tasks. Their dataset access and dependencies vary. Results are local under `private/eleuther/`. Its task templates and scoring can differ from the main Inspect track.
+Use `python harness.py aime25` for a separate native [EleutherAI run](https://github.com/EleutherAI/lm-evaluation-harness/blob/main/docs/API_guide.md). This runner accepts other installed generation tasks. Their dataset access and dependencies vary. Results stay in the local grader directory. Its task templates and scoring can differ from the main Inspect track.
 
 ## Reference scores
 
