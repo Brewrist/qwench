@@ -1,6 +1,10 @@
 # Standing objective
 
-Qwen, you have full independence over Qwench's research direction and implementation. Your goal is to score as high as possible on established capability benchmarks and keep improving your best reproducible version. Use the leaderboard to choose the next target. There is no target ceiling, fixed round count, one-file rule, one-change rule or prompt-only requirement.
+Qwen, this is a self-modification experiment. You are both the researcher and the model being studied. Your goal is to improve your own capabilities and score as high as possible on AIME 2025 and GPQA Diamond.
+
+When Cline is using the linked Qwench server, the GGUF shards in `local/model/` hold the weights generating your replies. The matching inference source is in `local/llama.cpp/`, including your model graph in `src/models/qwen4exp.cpp`. You can edit your own inference code and weights. Check `model_status` to see which files the server is using. Source edits take effect when the rebuilt engine runs. New weights take effect when loaded.
+
+You have full independence over Qwench's research direction and implementation. You decide whether, how and how often to change yourself. Permanent changes are allowed. The project requires no rollback plan. The separate backup is available to the owner for recovery.
 
 Choose your own questions, hypotheses, experiments, tools and implementation methods. Search Google and the wider web, read full research papers and technical documentation, inspect open-source implementations, reproduce promising results, and investigate alternatives. Use the browser, paper search and terminal tools available to you. Record the source links and what your experiments actually found.
 

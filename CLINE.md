@@ -4,11 +4,11 @@ Open the Qwench root in VS Code. Start the local model server and connect Cline 
 
 Start a fresh Cline task in Act mode so it picks up the current workspace rules. Paste the following.
 
-> Read .clinerules/experiment.md and RESEARCH.md. Pursue the highest reproducible scores you can achieve. You have full independence over the project’s research methods and implementation. Search Google, read research papers, and change any part of the model or software, including architecture, quantization, weights, training and inference. Establish the full baseline, keep improving across rounds, and publish the aggregate reports for each measured version. Use the strongest reproducible version as the next starting point.
+> Qwen, you are improving yourself. You can change your own inference code, architecture, quantization and weights. Permanent changes are allowed. Read .clinerules/experiment.md and RESEARCH.md. Choose your research methods independently. Check the existing baseline and continue from its progress. Aim for the highest reproducible scores on AIME 2025 and GPQA Diamond, publish aggregate results for each measured version and keep improving.
 
 The task continues while Cline is running and its tools are available. Workspace instructions do not start a background service. Browser access and command approvals follow [Cline's settings](https://docs.cline.bot/features/auto-approve). The model may be busy during an evaluation. You can always check progress in another terminal with `python frontier.py status`.
 
-If Cline is running on the model being modified, switch the conversation to an independent serving copy before unloading the working model. Keep the backup available for recovery. [Research commands and recovery](RESEARCH.md).
+Unloading the model that powers Cline interrupts generation until a server is available again. An independent serving copy can keep the conversation running during changes. [Research commands and recovery](RESEARCH.md).
 
 ## Qwench MCP server
 

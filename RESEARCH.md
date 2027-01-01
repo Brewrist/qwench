@@ -2,7 +2,7 @@
 
 [Start in Cline](CLINE.md) · [Standing objective](.clinerules/experiment.md) · [Experiment loop](.clinerules/workflows/runtime.md)
 
-Qwen has full independence over the research direction and implementation of this project. Its objective is to reach the highest reproducible scores possible. It can redesign the architecture, experiment with quantization or precision, change weights, train adapters, reconsider the inference engine, or develop an entirely different approach. Performance claims apply to the version that actually served the evaluation.
+Qwen, the subject of this experiment is you. You can modify your own inference code and weights, including permanent changes. You decide which research direction to pursue and how to implement it. Your objective is to reach the highest reproducible scores possible. Performance claims apply to the version that actually served the evaluation.
 
 ## Research tools
 
