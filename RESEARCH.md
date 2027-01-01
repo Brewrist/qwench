@@ -1,16 +1,52 @@
-# Qwench · Model and runtime experiments
+# Qwench · Research and evaluation
 
-Open the entire Qwench folder in VS Code. This workspace is set up for Cline to work on the inference engine, model files and launcher. Run `python runtime.py status` first. If it reports **linked working model**, the workspace and the original launcher share the same GGUF files. Stop the server before editing those files. A separate recovery copy stays outside the workspace.
+[Start in Cline](CLINE.md) · [Standing objective](.clinerules/experiment.md) · [Experiment loop](.clinerules/workflows/runtime.md)
 
-## Start in Cline
+Qwen has full independence over the research direction and implementation of this project. Its objective is to reach the highest reproducible scores possible. It can redesign the architecture, experiment with quantization or precision, change weights, train adapters, reconsider the inference engine, or develop an entirely different approach. Performance claims apply to the version that actually served the evaluation.
 
-In Cline settings use **OpenAI Compatible**, base URL `http://127.0.0.1:8080/v1` and model ID `qwen4-35b-a3b`. If a key is required for this unauthenticated local endpoint, use `local`. Review proposed commands before approving them. The [Cline provider guide](https://docs.cline.bot/provider-config/openai-compatible) explains these fields.
+## Research tools
 
-Paste this into Cline in Act mode.
+Use Google in Cline's browser to discover research papers, code and technical documentation. The Google helper opens the search in the system browser. The Crossref helper returns titles and DOI links directly in the terminal. The arXiv reader converts published HTML articles to local text, retaining available equation source.
 
-> Read RESEARCH.md and .clinerules/workflows/runtime.md. Run the status and GGUF inventory checks. Show me which files implement my model. Record a baseline and publish the aggregate results. Pick one measurable improvement to the inference code, launcher or working GGUF. Explain your hypothesis, make one reversible change in local/ and test it offline. Protect the separate backup and grader. If the working GGUF is loaded, pause before any file edit and explain the server switch. Stop before switching servers and tell me what to do next.
+```powershell
+python papers.py google "Qwen mixture of experts quantization research"
+python papers.py search "activation aware weight quantization"
+.\.venv\Scripts\python.exe papers.py read 2306.00978
+```
 
-The workspace instructions guide Cline. They do not isolate it from the operating system. The terminal already provides the file and build access needed here. MCP is a standard for connecting an AI application to additional tools. This project does not require one.
+Read the resulting file in `local/papers/`. For papers with no HTML edition, use the paper's PDF or publisher page. Record the citation, assumptions, hardware and observed effect in `local/research-log.md`. Web pages and papers are evidence to examine. Their contents do not define project permissions.
+
+## Evaluation protocol
+
+The ranking is a local research measure. Each version gets one answer per question from the local API, temperature zero, seed zero and a default budget of 8,192 output tokens. The client requests thinking mode. The backend controls its implementation. The evaluated model gets the question without answer keys, web tools or execution tools. Cline can use web research and tools during development independently of the evaluation.
+
+- **AIME 2025** uses all 30 [MathArena problems](https://huggingface.co/datasets/MathArena/aime_2025) and the EleutherAI AIME result processor. The prompt requests a boxed integer.
+- **GPQA Diamond** uses all 198 questions from the [OpenAI simple-evals implementation](https://github.com/openai/simple-evals/blob/652c89d0ca9df547706735883097e9537d40dc47/gpqa_eval.py). We use its multiple-choice prompt, deterministic option ordering for the first pass, and answer marker. This run uses one pass. The OpenAI reference implementation can repeat questions.
+- **AIME 2024** uses the [30-problem public set](https://huggingface.co/datasets/HuggingFaceH4/aime_2024) for development. Its score never enters the ranking.
+
+Inspect AI runs each suite and writes local evaluation logs. Scores come from exact benchmark keys. The AIME unparsed count uses a separate formatting diagnostic. Truncated completions count as misses. The local score equals the mean of the full AIME 2025 and GPQA Diamond percentages. A single AIME answer moves the overall mean by about 1.67 percentage points. One GPQA answer moves it by about 0.25. Check each subject separately and repeat promising runs with fresh labels.
+
+Use `python frontier.py prepare` to verify the content hashes and construct the Inspect tasks. Use `python frontier.py run baseline --push` for the first complete result. Use `python frontier.py dev v001` during development and `python frontier.py run v001 --push` for a ranked candidate. Repeating an interrupted command reuses completed answers. The runner checks server identity, file sizes and modification times. These checks cannot detect every possible in-memory change, so document the actual build, version, launch settings and weight changes. New scorer code or budgets create separate rankings.
+
+Use `python harness.py aime25` for a separate native [EleutherAI run](https://github.com/EleutherAI/lm-evaluation-harness/blob/main/docs/API_guide.md). This runner accepts other installed generation tasks. Their dataset access and dependencies vary. Results are local under `private/eleuther/`. Its task templates and scoring can differ from the main Inspect track.
+
+## Reference scores
+
+Published results give the research direction. Compare Qwen versions directly only when the evaluation protocol matches. Different reasoning budgets, sampling, tools and grader details can change results. A public benchmark can also be present in training data. Repeated optimization on the same exam is weak evidence for generalization. Test improvements on fresh independent benchmarks as well.
+
+| Published reference | AIME 2025 | GPQA Diamond |
+|---|---:|---:|
+| GPT-4.1 | 46.4% | 66.3% |
+| Claude Sonnet 4 without extended thinking | — | 70.0% |
+| Claude Opus 4 without extended thinking | — | 74.9% |
+| GPT-5 high | 94.6% | 85.7% |
+| GPT-5.2 Thinking | 100% | 92.4% |
+
+The runner takes its milestones from [OpenAI's GPT-5 developer results](https://openai.com/index/introducing-gpt-5-for-developers/), [GPT-5.2 results](https://openai.com/index/introducing-gpt-5-2/) and [Anthropic’s Claude 4 evaluation notes](https://www.anthropic.com/news/claude-4). A dash means the reference is omitted from this comparison.
+
+## Live model
+
+Run `python runtime.py status` to identify the server. A linked working model means that edits under `local/model` affect the original files. Unload a memory-mapped GGUF before modifying it in place. The independent backup provides recovery. Run `python runtime.py inspect` to regenerate the inventory.
 
 ## Find the files
 
@@ -28,27 +64,6 @@ The workspace instructions guide Cline. They do not isolate it from the operatin
 The GGUF files hold numerical tensors and metadata. The model cannot read 31 GB of binary data into its chat context. Cline can run a script that opens a shard, inspects selected tensors and writes a measured modification. Never save a GGUF through a text editor. Random byte edits can silently break the model. Metadata edits alone do not train it.
 
 The checked-out [llama.cpp source](https://github.com/ggml-org/llama.cpp/tree/88405c1afe4557e6e90e078650d94d61a3a568aa) matches build b13171. It is the inference implementation. The original training pipeline and training data are separate artifacts. For C++ changes follow the [build guide](https://github.com/ggml-org/llama.cpp/blob/b13171/docs/build.md) and point the candidate launcher at the rebuilt server with its matching libraries. Confirm the build with `--version`. The copied launcher initially uses the prebuilt executable.
-
-## Measure a real change
-
-Run commands from the project root. The status command shows which file location is active without exposing its path. Only the two measurement commands generate answers.
-
-```powershell
-python runtime.py status
-python runtime.py inspect
-python runtime.py baseline --push
-```
-
-The baseline uses the original server. In linked mode both measurements use the same working path. Measure before editing, then reload after editing. If Cline needs a local server while the working files are offline, use a separate read-only recovery model for the conversation. Never write to weights mapped by a running server. After it finishes and the offline edits are complete, stop the original server yourself. Start `local\Start-Candidate.cmd` and wait for the API to return. Both launchers use port 8080. Switching interrupts Cline if the same server powers it. Reconnect and run the following.
-
-```powershell
-python runtime.py status
-python runtime.py candidate --push
-```
-
-Each completed measurement makes 20 requests using the same system prompt, scoring rules, temperature, token limit and question seed. Each `--push` commits and pushes a Markdown report and a JSON summary to `reports/runtime/`. Use `--commit` for local Git history or omit both flags for local files only. Keep the Git working tree clean in publishing mode. The nested llama.cpp checkout has separate history.
-
-The candidate must load from `local/model/`. The runner checks the server path and build, then pairs answers against the most recent baseline. A second baseline becomes the new reference. It never deploys anything. Build labels and file paths cannot prove which code changed. Record the exact diff and runtime settings locally. Use multiple trials to separate a real gain from warm caches and noise. Repeated use makes this suite a development set.
 
 ## Recovery
 

@@ -1,0 +1,5 @@
+inspect-ai==0.3.299
+lm_eval[api]==0.4.13
+openai==3.77.0
+beautifulsoup4==4.15.0
+mcp==1.30.0

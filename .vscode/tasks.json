@@ -22,41 +22,43 @@
       "problemMatcher": []
     },
     {
-      "label": "Qwench - Show progress",
+      "label": "Qwench - Rankings and progress",
       "type": "process",
       "command": "python",
       "args": [
-        "status.py"
+        "frontier.py",
+        "status"
       ],
       "problemMatcher": []
     },
     {
-      "label": "Qwench - Test offline",
+      "label": "Qwench - Validate benchmark data",
       "type": "process",
       "command": "python",
       "args": [
-        "-m",
-        "unittest",
-        "-v"
+        "frontier.py",
+        "prepare"
       ],
       "problemMatcher": []
     },
     {
-      "label": "Qwench - Validate proposal",
+      "label": "Qwench - Full baseline - local",
       "type": "process",
       "command": "python",
       "args": [
-        "lab.py",
-        "--validate"
+        "frontier.py",
+        "run",
+        "baseline"
       ],
       "problemMatcher": []
     },
     {
-      "label": "Qwench - Audit last run",
+      "label": "Qwench - EleutherAI AIME 2025",
       "type": "process",
-      "command": "python",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
       "args": [
-        "audit.py"
+        "harness.py",
+        "aime25"
       ],
       "problemMatcher": []
     }

@@ -1,7 +1,6 @@
 private/
 .env*
-*.safetensors
 .git/
 __pycache__/
-local/runtime/
-local/original-launcher.txt
+
+.venv/

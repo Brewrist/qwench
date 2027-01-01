@@ -2,12 +2,7 @@
 setlocal
 cd /d "%~dp0"
 set "QWENCH_PROFILE=gguf"
-echo Qwench will publish aggregate reports to the configured GitHub repository.
-echo Start your GGUF server first. Press Ctrl+C to stop.
-python lab.py --probe
-if errorlevel 1 goto finish
-python lab.py --rounds 3 --push
-if errorlevel 1 goto finish
-python audit.py
-:finish
+echo Qwench - full AIME 2025 and GPQA Diamond evaluation
+echo Results are published to the configured GitHub repository.
+python frontier.py run interactive --push
 pause

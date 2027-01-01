@@ -9,5 +9,4 @@ private/
 __pycache__/
 .venv/
 .ruff_cache/
-/proposal.py
 /local/

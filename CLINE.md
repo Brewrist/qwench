@@ -1,46 +1,31 @@
-# Optional prompt-only workflow
+# Start a research session
 
-For model files and inference source, use [the main workspace guide](RESEARCH.md).
+Open the Qwench root in VS Code. Start the local model server and connect Cline to the OpenAI Compatible provider at `http://127.0.0.1:8080/v1` with model ID `qwen4-35b-a3b`. For a local server without authentication, a placeholder such as `local` works if the provider requires a key.
 
-# Run Qwench from Cline
+Start a fresh Cline task in Act mode so it picks up the current workspace rules. Paste the following.
 
-Open the **Qwench folder** in VS Code so Cline sees the project rules. The Cline extension runs the conversation. Your local model writes a candidate function. The Python program measures that exact file against the active version.
+> Read .clinerules/experiment.md and RESEARCH.md. Pursue the highest reproducible scores you can achieve. You have full independence over the project’s research methods and implementation. Search Google, read research papers, and change any part of the model or software, including architecture, quantization, weights, training and inference. Establish the full baseline, keep improving across rounds, and publish the aggregate reports for each measured version. Use the strongest reproducible version as the next starting point.
 
-## 1. Connect the local model
+The task continues while Cline is running and its tools are available. Workspace instructions do not start a background service. Browser access and command approvals follow [Cline's settings](https://docs.cline.bot/features/auto-approve). The model may be busy during an evaluation. You can always check progress in another terminal with `python frontier.py status`.
 
-In Cline settings, choose these values for the mode you use to run the experiment.
+If Cline is running on the model being modified, switch the conversation to an independent serving copy before unloading the working model. Keep the backup available for recovery. [Research commands and recovery](RESEARCH.md).
 
-| Setting | Value |
+## Qwench MCP server
+
+Look for **qwench** in Cline's MCP server list. The server uses the [Python MCP SDK](https://github.com/modelcontextprotocol/python-sdk) and local standard input/output transport.
+
+| Tool | Purpose |
 |---|---|
-| API provider | OpenAI Compatible |
-| Base URL | `http://127.0.0.1:8080/v1` |
-| Model ID | `qwen4-35b-a3b` |
-| API key | Leave blank if allowed. If a value is required for an unauthenticated local server, use `local`. |
+| `model_status` | Identify the active model, server build, GPU memory and free storage |
+| `refresh_inventory` | Refresh the local GGUF tensor index |
+| `architecture` | Read indexed architecture metadata and quantization breakdown |
+| `find_tensors` | Search by name or storage type and inspect dimensions and byte offsets |
+| `search_papers` | Find research papers and DOI links through Crossref |
+| `read_arxiv` | Read sections of a public arXiv HTML paper by ID |
+| `google_search` | Get a search URL for Cline's browser to open |
+| `evaluate_version` | Launch or resume an Inspect AI job and optionally publish its aggregate report |
+| `leaderboard` | See results and resumable runs while the server works |
 
-This setup assumes a loopback server without authentication. Keep command approval on. Cline can use your terminal directly, and the experiment requires no MCP server. See [Cline provider configuration](https://docs.cline.bot/provider-config/openai-compatible).
+For a new installation, use the absolute path to the project environment's Python executable as the command. Supply `-I`, the absolute path to `qwench_mcp.py`, and the absolute path to the project root as three arguments. Use a 120-second timeout. The project path and registration stay local.
 
-## 2. Check progress
-
-In VS Code, run **Terminal → Run Task → Qwench - Show progress**, or enter the following in the terminal.
-
-```powershell
-python status.py --brief
-```
-
-If the first line says **BUSY**, wait for the current round to finish. Your local server can be busy processing one request at a time. The progress command uses no model calls.
-
-## 3. Let Cline write the next candidate
-
-In Cline's Act mode, paste this request.
-
-> Read .clinerules/workflows/qwench.md and follow it for one GGUF experiment. Write the proposed Python function in proposal.py yourself, validate it, run the paired benchmark, publish only the aggregate reports and audit the result. If a round is busy, show progress and stop.
-
-The [workflow](.clinerules/workflows/qwench.md) explains the function syntax and commands. The terminal runs `python lab.py --candidate --push`. That flag uses Cline’s file directly, so there is no second proposal request. The active version stays in place unless the candidate passes the selection rules. The public report identifies this proposal as `workspace`.
-
-Before approving, check that Cline only edited `proposal.py`, which is ignored by Git. Keep secrets out of the conversation. Cline's workspace rules guide its behavior. Review the commands it asks to run.
-
-## 4. Read the result
-
-Open the newest Markdown file in `reports/gguf/` and press **Ctrl+Shift+V** for a preview. Run `python audit.py` to verify it against the saved local data. A check of 20 questions is a small experiment. Look at lost cases and final-line accuracy alongside exact matches.
-
-For a series without Cline writing each candidate, use `python lab.py --rounds 3 --push`. Each round asks the local model for a fresh function directly through its API. Both paths use the same grader and share the GGUF history. See the [project README](README.md).
+The installed server can run from a separate copy. Refresh that copy and reconnect the server after editing its source. Evaluation job logs go to `private/jobs/`. The `publish` argument controls whether the finished aggregate report goes to GitHub.
